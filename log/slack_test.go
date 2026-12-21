@@ -42,7 +42,7 @@ func newTestServerWithStatus(t *testing.T, status int, responseBody string) (*ht
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-		defer r.Body.Close()
+		defer func() { _ = r.Body.Close() }()
 		var msg slackMessage
 		if err := json.Unmarshal(body, &msg); err != nil {
 			t.Errorf("unmarshaling message: %v", err)
@@ -140,7 +140,7 @@ func TestWithWriterUsesConfiguredHTTPClient(t *testing.T) {
 			if err != nil {
 				t.Fatalf("reading request body: %v", err)
 			}
-			defer req.Body.Close()
+			defer func() { _ = req.Body.Close() }()
 
 			var msg slackMessage
 			if err := json.Unmarshal(body, &msg); err != nil {
